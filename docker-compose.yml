@@ -7,7 +7,7 @@ services:
   api:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/stocks
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@db:5432/stocks
       MARKET_PROVIDER: ${MARKET_PROVIDER:-mock}
       FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
     depends_on: [db]

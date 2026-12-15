@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/stocks"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/stocks"
     market_provider: str = "mock"  # mock | finnhub
     finnhub_api_key: str = ""
     quote_ttl: int = 30
