@@ -1,5 +1,5 @@
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 
@@ -35,7 +35,7 @@ class FinnhubProvider:
         if d.get("s") != "ok":
             raise ProviderError("no candle data (free keys may not include /stock/candle)")
         return [
-            {"time": datetime.utcfromtimestamp(t).strftime("%Y-%m-%d"), "open": o, "high": h,
+            {"time": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"), "open": o, "high": h,
              "low": l, "close": c, "volume": v}
             for t, o, h, l, c, v in zip(d["t"], d["o"], d["h"], d["l"], d["c"], d["v"])
         ]
