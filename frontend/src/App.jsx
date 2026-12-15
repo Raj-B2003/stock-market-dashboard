@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import Sidebar from './components/Sidebar.jsx'
 import CandlestickChart from './components/CandlestickChart.jsx'
@@ -12,15 +12,18 @@ export default function App() {
   const [sentiment, setSentiment] = useState(false)
   const [range, setRange] = useState('3M')
   const [error, setError] = useState(null)
+  const reqId = useRef(0)
 
   const load = useCallback(async () => {
+    const id = ++reqId.current
     try {
       const d = await api.watchlist(sentiment)
+      if (id !== reqId.current) return
       setData(d)
       setError(null)
       setSelected((s) => s ?? d.items[0]?.symbol ?? null)
     } catch (e) {
-      setError(e.message)
+      if (id === reqId.current) setError(e.message)
     }
   }, [sentiment])
 
