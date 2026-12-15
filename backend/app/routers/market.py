@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends
@@ -19,6 +20,13 @@ def candles(symbol: str, range: Literal["1M", "3M", "6M", "1Y"] = "3M",
     symbol = symbol.upper()
     data, source = market.candles(symbol, range)
     data = sorted({c["time"]: c for c in data}.values(), key=lambda c: c["time"])  # asc + unique
+    q = market.quote(symbol)
+    if data and data[-1]["time"] == date.today().isoformat():
+        last = dict(data[-1])
+        last["close"] = q["price"]
+        last["high"] = max(last["high"], q["price"])
+        last["low"] = min(last["low"], q["price"])
+        data[-1] = last
     item = db.scalar(select(WatchlistItem).where(WatchlistItem.symbol == symbol))
     alerts = db.scalars(select(Alert).where(Alert.symbol == symbol, Alert.status == "ACTIVE")).all()
     return {"symbol": symbol, "range": range, "candles": data, "data_source": source,
